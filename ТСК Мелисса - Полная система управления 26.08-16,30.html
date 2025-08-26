@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ТСК Мелисса - Полная система управления</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .main-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #764ba2;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .wrapper {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .add-btn {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .day-header {
+            text-align: center;
+            font-weight: bold;
+            padding: 15px;
+            color: #666;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .calendar-day {
+            min-height: 120px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 8px;
+            cursor: pointer;
+            position: relative;
+            background: white;
+        }
+
+        .calendar-day:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .day-number {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .today::after {
+            content: '';
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 8px;
+            height: 8px;
+            background: #ff6b6b;
+            border-radius: 50%;
+        }
+
+        .appointments {
+            font-size: 10px;
+            margin-top: 5px;
+        }
+
+        .appointment {
+            padding: 2px 4px;
+            border-radius: 3px;
+            margin: 2px 0;
+            background: #f0f4ff;
+            color: #667eea;
+            font-size: 9px;
+            position: relative;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .appointment:hover .tooltip {
+            display: block;
+        }
+
+        .tooltip {
+            display: none;
+            position: absolute;
+            bottom: 100%;
+            left: 0;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 8px;
+            min-width: 150px;
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .tooltip-student {
+            display: flex;
+            align-items: center;
+            padding: 2px 0;
+            font-size: 11px;
+        }
+
+        .payment-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .payment-dot.paid {
+            background: #27ae60;
+        }
+
+        .payment-dot.unpaid {
+            background: #e74c3c;
+        }
+
+        .card {
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .schedule-day {
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0 10px;
+            padding-bottom: 5px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .schedule-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .time-slot {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .group-name {
+            color: #333;
+        }
+
+        .individual-slot {
+            background: #e7f1ff;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .multi-select {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .multi-select-item {
+            display: flex;
+            align-items: center;
+            padding: 5px 0;
+        }
+
+        .multi-select-item input {
+            margin-right: 10px;
+        }
+
+        .schedule-editor {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .schedule-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .schedule-row input[type="time"] {
+            width: 100px;
+        }
+
+        .schedule-row select {
+            flex: 1;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 15px;
+        }
+
+        .btn-edit {
+            background: #3498db;
+            color: white;
+            padding: 5px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-add-slot {
+            background: #27ae60;
+            color: white;
+            padding: 5px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-remove {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .price-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .price-info {
+            flex: 1;
+        }
+
+        .price-amount {
+            background: #e7f1ff;
+            color: #667eea;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🩰 ТСК "Мелисса" 🩰</h1>
+        <p>Система управления школой танцев</p>
+    </div>
+
+    <div class="container">
+        <div class="main-nav">
+            <button class="tab-btn active" onclick="switchTab('calendar', this)">📅 Календарь</button>
+            <button class="tab-btn" onclick="switchTab('schedule', this)">📋 Расписание</button>
+            <button class="tab-btn" onclick="switchTab('groups', this)">👥 Группы</button>
+            <button class="tab-btn" onclick="switchTab('students', this)">🎓 Ученики</button>
+            <button class="tab-btn" onclick="switchTab('payments', this)">💰 Оплаты</button>
+            <button class="tab-btn" onclick="switchTab('prices', this)">💵 Прейскурант</button>
+        </div>
+
+        <!-- Календарь -->
+        <div id="calendar-tab" class="tab-content active">
+            <div class="wrapper">
+                <div class="calendar-header">
+                    <h2 id="monthYear"></h2>
+                    <div>
+                        <button class="nav-btn" onclick="previousMonth()">◀</button>
+                        <button class="nav-btn" onclick="currentMonth()">Сегодня</button>
+                        <button class="nav-btn" onclick="nextMonth()">▶</button>
+                    </div>
+                </div>
+                <div class="calendar-grid" id="calendar"></div>
+            </div>
+        </div>
+
+        <!-- Расписание -->
+        <div id="schedule-tab" class="tab-content">
+            <div class="wrapper">
+                <div class="section-header">
+                    <h2>Расписание занятий</h2>
+                    <button class="add-btn" onclick="openScheduleModal()">✏️ Редактировать</button>
+                </div>
+                <div id="scheduleView"></div>
+            </div>
+        </div>
+
+        <!-- Группы -->
+        <div id="groups-tab" class="tab-content">
+            <div class="wrapper">
+                <div class="section-header">
+                    <h2>Управление группами</h2>
+                    <button class="add-btn" onclick="openGroupModal()">+ Добавить группу</button>
+                </div>
+                <div id="groupsList"></div>
+            </div>
+        </div>
+
+        <!-- Ученики -->
+        <div id="students-tab" class="tab-content">
+            <div class="wrapper">
+                <div class="section-header">
+                    <h2>База учеников</h2>
+                    <button class="add-btn" onclick="openStudentModal()">+ Добавить ученика</button>
+                </div>
+                <div id="studentsList"></div>
+            </div>
+        </div>
+
+        <!-- Оплаты -->
+        <div id="payments-tab" class="tab-content">
+            <div class="wrapper">
+                <div class="section-header">
+                    <h2>Управление оплатами</h2>
+                    <button class="add-btn" onclick="openPaymentModal()">+ Добавить оплату</button>
+                </div>
+                <div id="paymentsList"></div>
+            </div>
+        </div>
+
+        <!-- Прейскурант -->
+        <div id="prices-tab" class="tab-content">
+            <div class="wrapper">
+                <div class="section-header">
+                    <h2>Прейскурант</h2>
+                    <button class="add-btn" onclick="openPriceModal()">+ Добавить тариф</button>
+                </div>
+                <div id="pricesList"></div>
+            </div>
+        </div>
+    </div>
+ <script>
+        // Глобальные переменные
+        let groups = [];
+        let students = [];
+        let payments = [];
+        let prices = [];
+        let schedule = {};
+        let individualLessons = {};
+        let currentDate = new Date();
+        let editingId = null;
+        let editingType = null;
+        
+        const monthNames = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+                          'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+        const dayNames = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+        const dayNamesFull = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'];
+        
+        // Предустановленные данные
+        const defaultSchedule = {
+            1: [ // Понедельник
+                {time: '12:00', endTime: '13:00', group: 'Долголетие'},
+                {time: '13:45', endTime: '14:45', group: 'Индивидуальное'},
+                {time: '14:50', endTime: '15:50', group: 'Индивидуальное'},
+                {time: '15:55', endTime: '17:25', group: 'Младшая группа'},
+                {time: '17:30', endTime: '19:00', group: 'Средняя группа'},
+                {time: '19:05', endTime: '21:05', group: 'Шоу команда'}
+            ],
+            2: [ // Вторник
+                {time: '14:30', endTime: '15:30', group: 'Индивидуальное'},
+                {time: '15:30', endTime: '16:30', group: 'Индивидуальное'},
+                {time: '16:30', endTime: '17:30', group: 'Индивидуальное'},
+                {time: '17:30', endTime: '18:30', group: 'Индивидуальное'},
+                {time: '18:30', endTime: '20:00', group: 'Карибы дети'},
+                {time: '20:05', endTime: '21:15', group: 'Карибы взрослые'}
+            ],
+            3: [ // Среда
+                {time: '12:00', endTime: '13:00', group: 'Долголетие'},
+                {time: '13:45', endTime: '14:45', group: 'Индивидуальное'},
+                {time: '14:50', endTime: '15:50', group: 'Индивидуальное'},
+                {time: '15:55', endTime: '17:25', group: 'Младшая группа'},
+                {time: '17:30', endTime: '19:00', group: 'Средняя группа'},
+                {time: '19:05', endTime: '21:05', group: 'Шоу команда'},
+                {time: '21:05', endTime: '22:05', group: 'Цигун'}
+            ],
+            4: [ // Четверг
+                {time: '14:30', endTime: '15:30', group: 'Индивидуальное'},
+                {time: '15:30', endTime: '16:30', group: 'Индивидуальное'},
+                {time: '16:30', endTime: '17:30', group: 'Индивидуальное'},
+                {time: '17:30', endTime: '18:30', group: 'Индивидуальное'},
+                {time: '18:30', endTime: '20:00', group: 'Карибы дети'},
+                {time: '20:05', endTime: '21:15', group: 'Карибы взрослые'}
+            ],
+            5: [ // Пятница
+                {time: '13:45', endTime: '14:45', group: 'Индивидуальное'},
+                {time: '14:50', endTime: '15:50', group: 'Индивидуальное'},
+                {time: '15:55', endTime: '17:25', group: 'Младшая группа'},
+                {time: '17:30', endTime: '19:00', group: 'Средняя группа'},
+                {time: '19:05', endTime: '21:05', group: 'Шоу команда'}
+            ],
+            6: [ // Суббота
+                {time: '08:00', endTime: '22:00', group: 'Индивидуальное'}
+            ],
+            0: [ // Воскресенье
+                {time: '14:00', endTime: '16:00', group: 'Эстрадный танец'}
+            ]
+        };
+        
+        const defaultPrices = [
+            {id: 1, name: 'Пробное занятие', lessons: 1, price: 500, description: ''},
+            {id: 2, name: 'Абонемент Шоу команда', lessons: 12, price: 10000, description: '2 часа, 3 раза в неделю'},
+            {id: 3, name: 'Абонемент Младшая группа', lessons: 12, price: 9000, description: '1,5 часа, 3 раза в неделю'},
+            {id: 4, name: 'Абонемент Средняя группа', lessons: 12, price: 9000, description: '1,5 часа, 3 раза в неделю'},
+            {id: 5, name: 'Абонемент Карибы дети', lessons: 8, price: 8000, description: '1,5 часа, 2 раза в неделю'},
+            {id: 6, name: 'Абонемент Карибы взрослые', lessons: 6, price: 7000, description: '1 час, 2 раза в неделю'},
+            {id: 7, name: 'Индивидуальное занятие', lessons: 1, price: 2000, description: '1 час'}
+        ];
+        
+        // Инициализация
+        function init() {
+            loadData();
+            
+            // Если нет данных, загружаем предустановленные
+            if (Object.keys(schedule).length === 0) {
+                schedule = defaultSchedule;
+                saveData();
+            }
+            
+            if (prices.length === 0) {
+                prices = defaultPrices;
+                saveData();
+            }
+            
+            // Создаем группы из расписания если их нет
+            if (groups.length === 0) {
+                const groupNames = new Set();
+                Object.values(schedule).forEach(day => {
+                    day.forEach(slot => {
+                        if (slot.group !== 'Индивидуальное') {
+                            groupNames.add(slot.group);
+                        }
+                    });
+                });
+                
+                groups = Array.from(groupNames).map((name, index) => ({
+                    id: Date.now() + index,
+                    name: name
+                }));
+                saveData();
+            }
+            
+            createModals();
+            renderAll();
+            
+            document.getElementById('paymentDate').valueAsDate = new Date();
+        }
+        
+        function loadData() {
+            groups = JSON.parse(localStorage.getItem('melissa_groups') || '[]');
+            students = JSON.parse(localStorage.getItem('melissa_students') || '[]');
+            payments = JSON.parse(localStorage.getItem('melissa_payments') || '[]');
+            prices = JSON.parse(localStorage.getItem('melissa_prices') || '[]');
+            schedule = JSON.parse(localStorage.getItem('melissa_schedule') || '{}');
+            individualLessons = JSON.parse(localStorage.getItem('melissa_individual') || '{}');
+        }
+        
+        function saveData() {
+            localStorage.setItem('melissa_groups', JSON.stringify(groups));
+            localStorage.setItem('melissa_students', JSON.stringify(students));
+            localStorage.setItem('melissa_payments', JSON.stringify(payments));
+            localStorage.setItem('melissa_prices', JSON.stringify(prices));
+            localStorage.setItem('melissa_schedule', JSON.stringify(schedule));
+            localStorage.setItem('melissa_individual', JSON.stringify(individualLessons));
+        }
+        
+        function renderAll() {
+            renderCalendar();
+            renderSchedule();
+            renderGroups();
+            renderStudents();
+            renderPayments();
+            renderPrices();
+        }
+        
+        // Переключение вкладок
+        function switchTab(tab, button) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            button.classList.add('active');
+            document.getElementById(`${tab}-tab`).classList.add('active');
+        }
+        
+        // Календарь
+        function renderCalendar() {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            document.getElementById('monthYear').textContent = `${monthNames[month]} ${year}`;
+            
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            let startDay = firstDay.getDay();
+            startDay = startDay === 0 ? 6 : startDay - 1;
+            const daysInMonth = lastDay.getDate();
+            
+            const calendar = document.getElementById('calendar');
+            calendar.innerHTML = '';
+            
+            dayNames.forEach(day => {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'day-header';
+                dayHeader.textContent = day;
+                calendar.appendChild(dayHeader);
+            });
+            
+            for (let i = 0; i < startDay; i++) {
+                calendar.appendChild(document.createElement('div'));
+            }
+            
+            const today = new Date();
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                
+                const currentDayDate = new Date(year, month, day);
+                
+                if (year === today.getFullYear() && month === today.getMonth() && day === today.getDate()) {
+                    dayElement.classList.add('today');
+                }
+                
+                const dayNumber = document.createElement('div');
+                dayNumber.className = 'day-number';
+                dayNumber.textContent = day;
+                dayElement.appendChild(dayNumber);
+                
+                const dayOfWeek = currentDayDate.getDay();
+                const daySchedule = schedule[dayOfWeek] || [];
+                
+                if (daySchedule.length > 0) {
+                    const appointmentsDiv = document.createElement('div');
+                    appointmentsDiv.className = 'appointments';
+                    
+                    daySchedule.forEach(slot => {
+                        const appointmentDiv = document.createElement('div');
+                        appointmentDiv.className = 'appointment';
+                        appointmentDiv.textContent = `${slot.time} ${slot.group}`;
+                        
+                        // Добавляем tooltip для групповых занятий
+                        if (slot.group !== 'Индивидуальное') {
+                            const tooltip = document.createElement('div');
+                            tooltip.className = 'tooltip';
+                            
+                            const group = groups.find(g => g.name === slot.group);
+                            if (group) {
+                                const groupStudents = students.filter(s => s.groups && s.groups.includes(group.id));
+                                
+                                if (groupStudents.length > 0) {
+                                    groupStudents.forEach(student => {
+                                        const studentDiv = document.createElement('div');
+                                        studentDiv.className = 'tooltip-student';
+                                        
+                                        const isPaid = checkPayment(student.id, currentDayDate);
+                                        studentDiv.innerHTML = `
+                                            <span class="payment-dot ${isPaid ? 'paid' : 'unpaid'}"></span>
+                                            <span>${student.name}</span>
+                                        `;
+                                        tooltip.appendChild(studentDiv);
+                                    });
+                                } else {
+                                    tooltip.innerHTML = '<div style="color: #999;">Нет учеников</div>';
+                                }
+                                
+                                appointmentDiv.appendChild(tooltip);
+                            }
+                        }
+                        
+                        appointmentsDiv.appendChild(appointmentDiv);
+                    });
+                    
+                    dayElement.appendChild(appointmentsDiv);
+                }
+                
+                dayElement.onclick = () => openDayModal(currentDayDate);
+                calendar.appendChild(dayElement);
+            }
+        }
+        
+        function previousMonth() {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        }
+        
+        function nextMonth() {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        }
+        
+        function currentMonth() {
+            currentDate = new Date();
+            renderCalendar();
+        }
+        
+        // Расписание
+        function renderSchedule() {
+            const container = document.getElementById('scheduleView');
+            let html = '';
+            
+            [1, 2, 3, 4, 5, 6, 0].forEach(day => {
+                const daySchedule = schedule[day] || [];
+                if (daySchedule.length === 0) return;
+                
+                const dayName = day === 0 ? 'Воскресенье' : dayNamesFull[day - 1];
+                html += `<div class="schedule-day">${dayName}</div>`;
+                
+                daySchedule.forEach(slot => {
+                    const isIndividual = slot.group === 'Индивидуальное';
+                    html += `
+                        <div class="schedule-item ${isIndividual ? 'individual-slot' : ''}">
+                            <div>
+                                <span class="time-slot">${slot.time} - ${slot.endTime}</span>
+                                <span class="group-name">${slot.group}</span>
+                            </div>
+                            ${isIndividual ? `<button class="btn-edit" onclick="bookIndividual(${day}, '${slot.time}')">Записать</button>` : ''}
+                        </div>
+                    `;
+                });
+            });
+            
+            container.innerHTML = html || '<p style="text-align: center; color: #999;">Расписание не настроено</p>';
+        }
+        
+        // Группы
+        function renderGroups() {
+            const container = document.getElementById('groupsList');
+            
+            if (groups.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">Нет групп</p>';
+                return;
+            }
+            
+ container.innerHTML = groups.map(group => {
+                const studentCount = students.filter(s => s.groups && s.groups.includes(group.id)).length;
+                
+                // Получаем расписание группы
+                const groupSchedule = [];
+                Object.keys(schedule).forEach(day => {
+                    const daySlots = schedule[day] || [];
+                    daySlots.forEach(slot => {
+                        if (slot.group === group.name) {
+                            const dayNum = parseInt(day);
+                            const dayName = dayNum === 0 ? 'Вс' : ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'][dayNum - 1];
+                            groupSchedule.push(`${dayName} ${slot.time}-${slot.endTime}`);
+                        }
+                    });
+                });
+                
+                return `
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3>${group.name}</h3>
+                                <div style="color: #666; margin-top: 5px;">Учеников: ${studentCount}</div>
+                                <div style="color: #666; margin-top: 5px;">Расписание: ${groupSchedule.join(', ') || 'Не указано'}</div>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="btn-edit" onclick="editGroup(${group.id})">Изменить</button>
+                                <button class="btn-danger" onclick="deleteGroup(${group.id})">Удалить</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Ученики
+        function renderStudents() {
+            const container = document.getElementById('studentsList');
+            
+            if (students.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">Нет учеников</p>';
+                return;
+            }
+            
+            container.innerHTML = students.map(student => {
+                const studentGroups = student.groups ? 
+                    student.groups.map(gId => {
+                        const group = groups.find(g => g.id === gId);
+                        return group ? group.name : '';
+                    }).filter(name => name).join(', ') : 'Не записан в группы';
+                
+                const remainingLessons = calculateRemainingLessons(student.id);
+                
+                return `
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3>${student.name}</h3>
+                                <div style="color: #666; margin-top: 5px;">Группы: ${studentGroups}</div>
+                                <div style="color: #666; margin-top: 5px;">Осталось занятий: ${remainingLessons}</div>
+                                ${student.phone ? `<div style="color: #666; margin-top: 5px;">📱 ${student.phone}</div>` : ''}
+                                ${student.parent ? `<div style="color: #666; margin-top: 5px;">👤 ${student.parent}</div>` : ''}
+                            </div>
+                            <div class="action-buttons">
+                                <button class="btn-edit" onclick="editStudent(${student.id})">Изменить</button>
+                                <button class="btn-danger" onclick="deleteStudent(${student.id})">Удалить</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Оплаты
+        function renderPayments() {
+            const container = document.getElementById('paymentsList');
+            
+            if (payments.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999;">Нет оплат</p>';
+                return;
+            }
+            
+            const sortedPayments = [...payments].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            container.innerHTML = sortedPayments.map(payment => {
+                const student = students.find(s => s.id === payment.studentId);
+                const price = prices.find(p => p.id === payment.priceId);
+                
+                return `
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <h3>${student ? student.name : 'Ученик удален'}</h3>
+                                <div style="color: #666; margin-top: 5px;">Дата: ${new Date(payment.date).toLocaleDateString('ru-RU')}</div>
+                                <div style="color: #666; margin-top: 5px;">Тариф: ${price ? price.name : 'Произвольная оплата'}</div>
+                                <div style="color: #666; margin-top: 5px;">Занятий: ${payment.lessons} | Сумма: ${payment.amount} руб</div>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="btn-edit" onclick="editPayment(${payment.id})">Изменить</button>
+                                <button class="btn-danger" onclick="deletePayment(${payment.id})">Удалить</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Прейскурант
+        function renderPrices() {
+            const container = document.getElementById('pricesList');
+            
+            container.innerHTML = prices.map(price => `
+                <div class="price-card">
+                    <div class="price-info">
+                        <h3>${price.name}</h3>
+                        <div style="color: #666; margin-top: 5px;">${price.description}</div>
+                        <div style="color: #666; margin-top: 5px;">Занятий: ${price.lessons}</div>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div class="price-amount">${price.price} руб</div>
+                        <div class="action-buttons">
+                            <button class="btn-edit" onclick="editPrice(${price.id})">Изменить</button>
+                            <button class="btn-danger" onclick="deletePrice(${price.id})">Удалить</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // Создание модальных окон
+        function createModals() {
+            const modalsHTML = `
+                <!-- Модальное окно дня -->
+                <div class="modal" id="dayModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2>Занятия на <span id="selectedDate"></span></h2>
+                            <button class="close-btn" onclick="closeModal('dayModal')">&times;</button>
+                        </div>
+                        <div id="dayContent"></div>
+                    </div>
+                </div>
+                
+                <!-- Модальное окно расписания -->
+                <div class="modal" id="scheduleModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2>Редактировать расписание</h2>
+                            <button class="close-btn" onclick="closeModal('scheduleModal')">&times;</button>
+                        </div>
+                        <div id="scheduleEditor"></div>
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="saveSchedule()">Сохранить</button>
+                            <button class="btn btn-secondary" onclick="closeModal('scheduleModal')">Отмена</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Модальное окно группы -->
+                <div class="modal" id="groupModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 id="groupModalTitle">Добавить группу</h2>
+                            <button class="close-btn" onclick="closeModal('groupModal')">&times;</button>
+                        </div>
+                        <form id="groupForm" onsubmit="saveGroup(event)">
+                            <div class="form-group">
+                                <label>Название группы</label>
+                                <input type="text" id="groupName" required>
+                            </div>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary">Сохранить</button>
+                                <button type="button" class="btn btn-secondary" onclick="closeModal('groupModal')">Отмена</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Модальное окно ученика -->
+                <div class="modal" id="studentModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 id="studentModalTitle">Добавить ученика</h2>
+                            <button class="close-btn" onclick="closeModal('studentModal')">&times;</button>
+                        </div>
+                        <form id="studentForm" onsubmit="saveStudent(event)">
+                            <div class="form-group">
+                                <label>Имя и фамилия</label>
+                                <input type="text" id="studentName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Телефон</label>
+                                <input type="tel" id="studentPhone">
+                            </div>
+                            <div class="form-group">
+                                <label>Родитель (для детей)</label>
+                                <input type="text" id="studentParent">
+                            </div>
+                            <div class="form-group">
+                                <label>Группы (можно выбрать несколько)</label>
+                                <div class="multi-select" id="studentGroups"></div>
+                            </div>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary">Сохранить</button>
+                                <button type="button" class="btn btn-secondary" onclick="closeModal('studentModal')">Отмена</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Модальное окно оплаты -->
+                <div class="modal" id="paymentModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 id="paymentModalTitle">Добавить оплату</h2>
+                            <button class="close-btn" onclick="closeModal('paymentModal')">&times;</button>
+                        </div>
+                        <form id="paymentForm" onsubmit="savePayment(event)">
+                            <div class="form-group">
+                                <label>Ученик</label>
+                                <select id="paymentStudent" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Тариф</label>
+                                <select id="paymentPrice" onchange="updatePaymentAmount()">
+                                    <option value="">Произвольная оплата</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Количество занятий</label>
+                                <input type="number" id="paymentLessons" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Сумма</label>
+                                <input type="number" id="paymentAmount" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Дата оплаты</label>
+                                <input type="date" id="paymentDate" required>
+                            </div>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary">Сохранить</button>
+                                <button type="button" class="btn btn-secondary" onclick="closeModal('paymentModal')">Отмена</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Модальное окно прейскуранта -->
+                <div class="modal" id="priceModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 id="priceModalTitle">Добавить тариф</h2>
+                            <button class="close-btn" onclick="closeModal('priceModal')">&times;</button>
+                        </div>
+                        <form id="priceForm" onsubmit="savePrice(event)">
+                            <div class="form-group">
+                                <label>Название тарифа</label>
+                                <input type="text" id="priceName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Описание</label>
+                                <textarea id="priceDescription" rows="2"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label>Количество занятий</label>
+                                <input type="number" id="priceLessons" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Стоимость</label>
+                                <input type="number" id="priceAmount" required>
+                            </div>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary">Сохранить</button>
+                                <button type="button" class="btn btn-secondary" onclick="closeModal('priceModal')">Отмена</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Модальное окно индивидуального занятия -->
+                <div class="modal" id="individualModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2>Записать на индивидуальное занятие</h2>
+                            <button class="close-btn" onclick="closeModal('individualModal')">&times;</button>
+                        </div>
+                        <form id="individualForm" onsubmit="saveIndividual(event)">
+                            <div class="form-group">
+                                <label>Дата и время</label>
+                                <input type="text" id="individualDateTime" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Ученик</label>
+                                <select id="individualStudent" required></select>
+                            </div>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary">Записать</button>
+                                <button type="button" class="btn btn-secondary" onclick="closeModal('individualModal')">Отмена</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalsHTML);
+        }
+        
+        // Функции модальных окон
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        // День календаря
+        function openDayModal(date) {
+            const dayOfWeek = date.getDay();
+            const daySchedule = schedule[dayOfWeek] || [];
+            
+            document.getElementById('selectedDate').textContent = 
+                date.toLocaleDateString('ru-RU', {day: 'numeric', month: 'long', year: 'numeric'});
+            
+            const content = document.getElementById('dayContent');
+            
+            if (daySchedule.length === 0) {
+                content.innerHTML = '<p style="text-align: center; color: #999;">Нет занятий</p>';
+            } else {
+                content.innerHTML = daySchedule.map(slot => {
+                    if (slot.group === 'Индивидуальное') {
+                        const dateKey = formatDateKey(date);
+                        const lessonKey = `${dateKey}_${slot.time}`;
+                        const lesson = individualLessons[lessonKey];
+                        const student = lesson ? students.find(s => s.id === lesson.studentId) : null;
+                        
+                        return `
+                            <div class="card">
+                                <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div>
+                                        <strong>${slot.time} - ${slot.endTime}</strong> Индивидуальное
+                                        ${student ? `<div style="color: #27ae60; margin-top: 5px;">Записан: ${student.name}</div>` : 
+                                                   `<div style="color: #999; margin-top: 5px;">Свободно</div>`}
+                                    </div>
+                                    ${!lesson ? 
+                                        `<button class="btn-edit" onclick="bookIndividualDate('${dateKey}', '${slot.time}')">Записать</button>` :
+                                        `<button class="btn-danger" onclick="cancelIndividual('${lessonKey}')">Отменить</button>`
+                                    }
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        const group = groups.find(g => g.name === slot.group);
+                        if (!group) return '';
+                        
+                        const groupStudents = students.filter(s => s.groups && s.groups.includes(group.id));
+                        
+                        return `
+                            <div class="card">
+                                <h4>${slot.time} - ${slot.endTime}: ${slot.group}</h4>
+                                <div style="margin-top: 10px;">
+                                    ${groupStudents.length > 0 ? 
+                                        `<strong>Ученики (${groupStudents.length}):</strong>` + 
+                                        groupStudents.map(student => {
+                                            const isPaid = checkPayment(student.id, date);
+                                            return `
+                                                <div style="padding: 5px 0; display: flex; align-items: center;">
+                                                    <span class="payment-dot ${isPaid ? 'paid' : 'unpaid'}"></span>
+                                                    <span>${student.name}</span>
+                                                    <span style="margin-left: 10px; color: ${isPaid ? '#27ae60' : '#e74c3c'};">
+                                                        ${isPaid ? 'Оплачено' : 'Не оплачено'}
+                                                    </span>
+                                                </div>
+                                            `;
+                                        }).join('') :
+                                        '<div style="color: #999;">Нет учеников</div>'
+                                    }
+                                </div>
+                            </div>
+                        `;
+                    }
+                }).join('');
+            }
+            
+            openModal('dayModal');
+        }
+        
+        // Расписание
+        function openScheduleModal() {
+            const editor = document.getElementById('scheduleEditor');
+            
+            let html = '';
+            [1, 2, 3, 4, 5, 6, 0].forEach(day => {
+                const dayName = day === 0 ? 'Воскресенье' : dayNamesFull[day - 1];
+                const daySchedule = schedule[day] || [];
+                
+                html += `
+                    <div class="schedule-editor">
+                        <h3>${dayName}</h3>
+                        <div id="schedule-day-${day}">
+                            ${daySchedule.map((slot, index) => `
+                                <div class="schedule-row">
+                                    <input type="time" value="${slot.time}" id="time-${day}-${index}">
+                                    <span>-</span>
+                                    <input type="time" value="${slot.endTime}" id="endTime-${day}-${index}">
+                                    <select id="group-${day}-${index}">
+                                        <option value="Индивидуальное" ${slot.group === 'Индивидуальное' ? 'selected' : ''}>Индивидуальное</option>
+                                        ${groups.map(g => 
+                                            `<option value="${g.name}" ${g.name === slot.group ? 'selected' : ''}>${g.name}</option>`
+                                        ).join('')}
+                                    </select>
+                                    <button class="btn-remove" onclick="removeScheduleSlot(${day}, ${index})">✕</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button class="btn-add-slot" onclick="addScheduleSlot(${day})">+ Добавить время</button>
+                    </div>
+                `;
+            });
+            
+            editor.innerHTML = html;
+            openModal('scheduleModal');
+        }
+        
+        function addScheduleSlot(day) {
+            if (!schedule[day]) schedule[day] = [];
+            schedule[day].push({time: '09:00', endTime: '10:00', group: 'Индивидуальное'});
+            openScheduleModal();
+        }
+        
+        function removeScheduleSlot(day, index) {
+            if (schedule[day]) {
+                schedule[day].splice(index, 1);
+                openScheduleModal();
+            }
+        }
+        
+        function saveSchedule() {
+            // Собираем данные из формы
+            [1, 2, 3, 4, 5, 6, 0].forEach(day => {
+                const daySchedule = [];
+                const container = document.getElementById(`schedule-day-${day}`);
+                if (container) {
+                    const rows = container.querySelectorAll('.schedule-row');
+                    rows.forEach((row, index) => {
+                        const time = document.getElementById(`time-${day}-${index}`).value;
+                        const endTime = document.getElementById(`endTime-${day}-${index}`).value;
+                        const group = document.getElementById(`group-${day}-${index}`).value;
+                        
+                        if (time && endTime && group) {
+                            daySchedule.push({time, endTime, group});
+                        }
+                    });
+                }
+                
+                if (daySchedule.length > 0) {
+                    schedule[day] = daySchedule;
+                } else {
+                    delete schedule[day];
+                }
+            });
+            
+            saveData();
+            renderSchedule();
+            renderCalendar();
+            closeModal('scheduleModal');
+        }
+        
+        // CRUD операции
+        function openGroupModal() {
+            editingId = null;
+            editingType = 'group';
+            document.getElementById('groupModalTitle').textContent = 'Добавить группу';
+            document.getElementById('groupForm').reset();
+            openModal('groupModal');
+        }
+        
+        function editGroup(id) {
+            const group = groups.find(g => g.id === id);
+            if (!group) return;
+            
+            editingId = id;
+            editingType = 'group';
+            document.getElementById('groupModalTitle').textContent = 'Редактировать группу';
+            document.getElementById('groupName').value = group.name;
+            openModal('groupModal');
+        }
+        
+        function saveGroup(event) {
+            event.preventDefault();
+            const name = document.getElementById('groupName').value;
+            
+            if (editingId && editingType === 'group') {
+                const index = groups.findIndex(g => g.id === editingId);
+                groups[index].name = name;
+            } else {
+                groups.push({id: Date.now(), name});
+            }
+            
+            saveData();
+            renderGroups();
+            closeModal('groupModal');
+        }
+        
+        function deleteGroup(id) {
+            if (confirm('Удалить группу?')) {
+                groups = groups.filter(g => g.id !== id);
+                saveData();
+                renderGroups();
+                renderStudents();
+            }
+        }
+        
+        function openStudentModal() {
+            editingId = null;
+            editingType = 'student';
+            document.getElementById('studentModalTitle').textContent = 'Добавить ученика';
+            document.getElementById('studentForm').reset();
+            updateStudentGroupsCheckboxes();
+            openModal('studentModal');
+        }
+        
+        function editStudent(id) {
+            const student = students.find(s => s.id === id);
+            if (!student) return;
+            
+            editingId = id;
+            editingType = 'student';
+            document.getElementById('studentModalTitle').textContent = 'Редактировать ученика';
+            document.getElementById('studentName').value = student.name;
+            document.getElementById('studentPhone').value = student.phone || '';
+            document.getElementById('studentParent').value = student.parent || '';
+            updateStudentGroupsCheckboxes(student.groups);
+            openModal('studentModal');
+        }
+        
+        function updateStudentGroupsCheckboxes(selectedGroups = []) {
+            const container = document.getElementById('studentGroups');
+            container.innerHTML = groups.map(group => `
+                <div class="multi-select-item">
+                    <input type="checkbox" id="group-check-${group.id}" value="${group.id}"
+                           ${selectedGroups && selectedGroups.includes(group.id) ? 'checked' : ''}>
+                    <label for="group-check-${group.id}">${group.name}</label>
+                </div>
+            `).join('');
+        }
+        
+        function saveStudent(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('studentName').value;
+            const phone = document.getElementById('studentPhone').value;
+            const parent = document.getElementById('studentParent').value;
+            
+            const selectedGroups = [];
+            document.querySelectorAll('#studentGroups input:checked').forEach(cb => {
+                selectedGroups.push(parseInt(cb.value));
+            });
+            
+            if (editingId && editingType === 'student') {
+                const index = students.findIndex(s => s.id === editingId);
+                students[index] = {id: editingId, name, phone, parent, groups: selectedGroups};
+            } else {
+                students.push({id: Date.now(), name, phone, parent, groups: selectedGroups});
+            }
+            
+            saveData();
+            renderStudents();
+            closeModal('studentModal');
+        }
+        
+        function deleteStudent(id) {
+            if (confirm('Удалить ученика?')) {
+                students = students.filter(s => s.id !== id);
+                payments = payments.filter(p => p.studentId !== id);
+                
+                // Удаляем индивидуальные занятия
+                Object.keys(individualLessons).forEach(key => {
+                    if (individualLessons[key].studentId === id) {
+                        delete individualLessons[key];
+                    }
+                });
+                
+                saveData();
+                renderStudents();
+                renderPayments();
+                renderCalendar();
+            }
+        }
+        
+        function openPaymentModal() {
+            editingId = null;
+            editingType = 'payment';
+            document.getElementById('paymentModalTitle').textContent = 'Добавить оплату';
+            document.getElementById('paymentForm').reset();
+            document.getElementById('paymentDate').valueAsDate = new Date();
+            updatePaymentSelects();
+            openModal('paymentModal');
+        }
+        
+        function editPayment(id) {
+            const payment = payments.find(p => p.id === id);
+            if (!payment) return;
+            
+            editingId = id;
+            editingType = 'payment';
+            document.getElementById('paymentModalTitle').textContent = 'Редактировать оплату';
+            updatePaymentSelects();
+            document.getElementById('paymentStudent').value = payment.studentId;
+            document.getElementById('paymentPrice').value = payment.priceId || '';
+            document.getElementById('paymentLessons').value = payment.lessons;
+            document.getElementById('paymentAmount').value = payment.amount;
+            document.getElementById('paymentDate').value = payment.date;
+            openModal('paymentModal');
+        }
+        
+        function updatePaymentSelects() {
+            document.getElementById('paymentStudent').innerHTML = 
+                students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            
+            document.getElementById('paymentPrice').innerHTML = 
+                '<option value="">Произвольная оплата</option>' +
+                prices.map(p => `<option value="${p.id}">${p.name} (${p.price} руб)</option>`).join('');
+        }
+        
+        function updatePaymentAmount() {
+            const priceId = document.getElementById('paymentPrice').value;
+            if (priceId) {
+                const price = prices.find(p => p.id === parseInt(priceId));
+                if (price) {
+                    document.getElementById('paymentLessons').value = price.lessons;
+                    document.getElementById('paymentAmount').value = price.price;
+                }
+            }
+        }
+        
+        function savePayment(event) {
+            event.preventDefault();
+            
+            const studentId = parseInt(document.getElementById('paymentStudent').value);
+            const priceId = document.getElementById('paymentPrice').value ? parseInt(document.getElementById('paymentPrice').value) : null;
+            const lessons = parseInt(document.getElementById('paymentLessons').value);
+            const amount = parseInt(document.getElementById('paymentAmount').value);
+            const date = document.getElementById('paymentDate').value;
+            
+            if (editingId && editingType === 'payment') {
+                const index = payments.findIndex(p => p.id === editingId);
+                payments[index] = {id: editingId, studentId, priceId, lessons, amount, date};
+            } else {
+                payments.push({id: Date.now(), studentId, priceId, lessons, amount, date});
+            }
+            
+            saveData();
+            renderPayments();
+            renderStudents();
+            closeModal('paymentModal');
+        }
+        
+        function deletePayment(id) {
+            if (confirm('Удалить оплату?')) {
+                payments = payments.filter(p => p.id !== id);
+                saveData();
+                renderPayments();
+                renderStudents();
+            }
+        }
+        
+        function openPriceModal() {
+            editingId = null;
+            editingType = 'price';
+            document.getElementById('priceModalTitle').textContent = 'Добавить тариф';
+            document.getElementById('priceForm').reset();
+            openModal('priceModal');
+        }
+        
+        function editPrice(id) {
+            const price = prices.find(p => p.id === id);
+            if (!price) return;
+            
+            editingId = id;
+            editingType = 'price';
+            document.getElementById('priceModalTitle').textContent = 'Редактировать тариф';
+            document.getElementById('priceName').value = price.name;
+document.getElementById('priceDescription').value = price.description || '';
+            document.getElementById('priceLessons').value = price.lessons;
+            document.getElementById('priceAmount').value = price.price;
+            openModal('priceModal');
+        }
+        
+        function savePrice(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('priceName').value;
+            const description = document.getElementById('priceDescription').value;
+            const lessons = parseInt(document.getElementById('priceLessons').value);
+            const price = parseInt(document.getElementById('priceAmount').value);
+            
+            if (editingId && editingType === 'price') {
+                const index = prices.findIndex(p => p.id === editingId);
+                prices[index] = {id: editingId, name, description, lessons, price};
+            } else {
+                prices.push({id: Date.now(), name, description, lessons, price});
+            }
+            
+            saveData();
+            renderPrices();
+            closeModal('priceModal');
+        }
+        
+        function deletePrice(id) {
+            if (confirm('Удалить тариф?')) {
+                prices = prices.filter(p => p.id !== id);
+                saveData();
+                renderPrices();
+            }
+        }
+        
+        // Индивидуальные занятия
+        function bookIndividual(day, time) {
+            const nextDate = getNextDate(day);
+            const dateKey = formatDateKey(nextDate);
+            bookIndividualDate(dateKey, time);
+        }
+        
+        function bookIndividualDate(dateKey, time) {
+            document.getElementById('individualDateTime').value = `${dateKey} ${time}`;
+            document.getElementById('individualStudent').innerHTML = 
+                students.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            openModal('individualModal');
+        }
+        
+        function saveIndividual(event) {
+            event.preventDefault();
+            
+            const dateTime = document.getElementById('individualDateTime').value;
+            const [date, time] = dateTime.split(' ');
+            const studentId = parseInt(document.getElementById('individualStudent').value);
+            
+            const lessonKey = `${date}_${time}`;
+            individualLessons[lessonKey] = {studentId, date, time};
+            
+            saveData();
+            renderCalendar();
+            closeModal('individualModal');
+            
+            // Если открыто окно дня, обновляем его
+            if (document.getElementById('dayModal').classList.contains('active')) {
+                openDayModal(new Date(date));
+            }
+        }
+        
+        function cancelIndividual(lessonKey) {
+            if (confirm('Отменить это занятие?')) {
+                delete individualLessons[lessonKey];
+                saveData();
+                renderCalendar();
+                
+                // Обновляем окно дня
+                const [date] = lessonKey.split('_');
+                openDayModal(new Date(date));
+            }
+        }
+        
+        // Вспомогательные функции
+        function getNextDate(dayOfWeek) {
+            const today = new Date();
+            const todayDay = today.getDay();
+            const daysUntil = (dayOfWeek - todayDay + 7) % 7 || 7;
+            const nextDate = new Date(today);
+            nextDate.setDate(today.getDate() + daysUntil);
+            return nextDate;
+        }
+        
+        function formatDateKey(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        
+        function calculateRemainingLessons(studentId) {
+            const studentPayments = payments.filter(p => p.studentId === studentId);
+            let totalLessons = 0;
+            
+            studentPayments.forEach(payment => {
+                totalLessons += payment.lessons;
+            });
+            
+            // Здесь должна быть логика подсчета использованных занятий
+            // Пока просто возвращаем общее количество
+            return totalLessons;
+        }
+        
+        function checkPayment(studentId, date) {
+            const studentPayments = payments.filter(p => p.studentId === studentId);
+            
+            if (studentPayments.length === 0) return false;
+            
+            // Сортируем по дате
+            studentPayments.sort((a, b) => new Date(a.date) - new Date(b.date));
+            
+            let totalLessons = 0;
+            studentPayments.forEach(payment => {
+                totalLessons += payment.lessons;
+            });
+            
+            // Получаем группы ученика
+            const student = students.find(s => s.id === studentId);
+            if (!student || !student.groups) return false;
+            
+            // Считаем занятия от первой оплаты до проверяемой даты
+            const firstPaymentDate = new Date(studentPayments[0].date);
+            const checkDate = new Date(date);
+            let lessonsCount = 0;
+            
+            const tempDate = new Date(firstPaymentDate);
+            while (tempDate <= checkDate) {
+                const dayOfWeek = tempDate.getDay();
+                const daySchedule = schedule[dayOfWeek] || [];
+                
+                student.groups.forEach(groupId => {
+                    const group = groups.find(g => g.id === groupId);
+                    if (group) {
+                        const hasLesson = daySchedule.some(slot => slot.group === group.name);
+                        if (hasLesson && tempDate <= checkDate) {
+                            lessonsCount++;
+                        }
+                    }
+                });
+                
+                tempDate.setDate(tempDate.getDate() + 1);
+            }
+            
+            return totalLessons >= lessonsCount;
+        }
+        
+        // Закрытие модальных окон при клике вне
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
